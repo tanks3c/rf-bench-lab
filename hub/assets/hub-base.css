@@ -1,34 +1,52 @@
-/* Radio Hub base: tokens, page ground, shared top bar and footer. Used by every hub page. */
+/* Radio Hub base: tokens, fonts, page ground, shared top bar, footer, and hover hints. Used by every page, including RF Bench Lab. */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url("../vendor/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-style:normal;font-display:swap;src:url("../vendor/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;font-style:normal;font-display:swap;src:url("../vendor/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2")}
+/* Bench palette: green-black ground, signal-green accent, amber and blue reserved for meaning */
 :root{
-  --h-bg:#0b1420; --h-bar:#08111b; --h-panel:#132435; --h-panel2:#172b3e; --h-sunk:#091a28;
-  --h-fg:#edf6fd; --h-muted:#afc2d1; --h-line:#365066; --h-accent:#84d5ff; --h-accent-ink:#052439;
-  --h-mint:#a9e9cd; --h-warn:#ffd29a; --h-amber:#f0aa46; --h-red:#ffb2b2; --h-violet:#c9b6ff;
-  --h-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --h-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --h-bg:#0e1413; --h-bar:#0a0f0e; --h-panel:#151f1e; --h-panel2:#1a2624; --h-sunk:#101917;
+  --h-fg:#e1e9e6; --h-muted:#9aaba4; --h-line:#2e3d3a; --h-grid:#24322f;
+  --h-accent:#60c38c; --h-accent-ink:#06180f; --h-mint:#7fd6a4; --h-info:#88a6ff;
+  --h-warn:#e6a058; --h-amber:#f0aa46; --h-red:#ef716a; --h-violet:#b9a6f5;
+  --h-ok-bg:#12291f; --h-bad-bg:#2e1a1a; --h-warn-bg:#2d2414;
+  --h-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --h-font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --h-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--h-bg);color:var(--h-fg);font:15px/1.55 var(--h-font)}
-a{color:var(--h-accent)}
+a{color:var(--h-mint)}
+::selection{background:#2f6b4c;color:#fff}
 /*BAR*/
 .hubbar{background:var(--h-bar);border-bottom:1px solid var(--h-line);font-family:var(--h-font)}
-.hubbar-in{max-width:1100px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
-.hub-brand{display:inline-flex;align-items:center;gap:8px;color:var(--h-fg);text-decoration:none;font-weight:800;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+.hubbar-in{max-width:1180px;margin:0 auto;padding-block:9px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.hub-brand{display:inline-flex;align-items:center;gap:8px;color:var(--h-fg);text-decoration:none;font:700 19px/1 var(--h-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .hub-brand svg{width:22px;height:22px;color:var(--h-accent);flex:0 0 auto}
-.hub-brand small{font-weight:600;color:var(--h-muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-.hubnav{display:flex;gap:4px;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hubnav{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hubnav::-webkit-scrollbar{display:none}
-.hubnav a{flex:0 0 auto;color:var(--h-muted);text-decoration:none;font:650 13px/1.2 var(--h-font);padding:8px 11px;border-radius:9px;white-space:nowrap}
+.hubnav a{flex:0 0 auto;color:var(--h-muted);text-decoration:none;font:600 15px/1.2 var(--h-display);letter-spacing:.05em;text-transform:uppercase;padding:8px 10px;border-radius:8px;white-space:nowrap}
 .hubnav a:hover{color:var(--h-fg);background:var(--h-panel)}
 .hubnav a[aria-current="page"]{color:var(--h-accent-ink);background:var(--h-accent)}
-.hubnav a .ext{opacity:.7;margin-left:3px}
 .hubnav a:focus-visible,.hub-brand:focus-visible,.hubfoot a:focus-visible{outline:2px solid var(--h-accent);outline-offset:2px}
 @media (max-width:760px){.hubnav{flex-basis:100%;margin-inline:-4px}}
 .hubfoot{border-top:1px solid var(--h-line);color:var(--h-muted);font:12px/1.6 var(--h-font);margin-top:28px;background:var(--h-bar)}
-.hubfoot-in{max-width:1100px;margin:0 auto;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
+.hubfoot-in{max-width:1180px;margin:0 auto;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
 .hubfoot p{margin:0;max-width:72ch}
-.hubfoot a{color:var(--h-accent)}
+.hubfoot a{color:var(--h-mint)}
 @media print{.hubbar,.hubfoot{display:none !important}}
 /*ENDBAR*/
+/* hover and tap hints, shared with RF Bench Lab */
+.term{border-bottom:1.5px dotted var(--h-accent);cursor:help;border-radius:2px}
+.term:hover,.term:focus-visible{background:color-mix(in srgb,var(--h-accent) 16%,transparent);outline:none}
+#tip{position:fixed;z-index:1000;max-width:min(330px,calc(100vw - 24px));background:var(--h-fg);color:var(--h-bg);border-radius:8px;padding:10px 12px;font:14px/1.45 var(--h-font);box-shadow:0 8px 28px rgb(0 0 0 / .45);pointer-events:none}
+#tip b{display:block;font:600 13px/1.2 var(--h-display);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;color:#1c4a33}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important}}

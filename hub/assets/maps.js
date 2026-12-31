@@ -12,7 +12,7 @@ const CATS = {
   'TV broadcast': { color: '#a94ab6', label: 'TV broadcast' },
   'Licensed radio facility': { color: '#22a067', label: 'FCC licensed facility' }
 };
-const RPT_COLOR = '#f0aa46', IMP_COLOR = '#84d5ff';
+const RPT_COLOR = '#f0aa46', IMP_COLOR = '#88a6ff';
 const osm = (la, lo) => `https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=15/${la}/${lo}`;
 const mi = km => km * 0.621371;
 const fmtDist = km => mi(km) < 10 ? mi(km).toFixed(1) + ' mi' : Math.round(mi(km)) + ' mi';
@@ -53,7 +53,7 @@ if (typeof L !== 'undefined') {
   Object.keys(CATS).forEach(k => groups[k] = L.layerGroup());
   groups.rpt = L.layerGroup(); groups.imp = L.layerGroup(); groups.grid = L.layerGroup(); groups.home = L.layerGroup();
   TOWERS.forEach((t, i) => {
-    const c = (CATS[t.category] || { color: '#888' }).color;
+    const c = (CATS[t.category] || { color: '#888888' }).color;
     const m = L.circleMarker([t.lat, t.lon], { radius: 7, color: '#ffffff', weight: 2, fillColor: c, fillOpacity: .92 });
     m.bindPopup(() => `<b>${esc(t.name)}</b><br>${esc(t.category)} · ${esc(t.record_status)}<br>${esc(t.description)}<br><span class="mono">${G.toGrid(t.lat, t.lon)} · ${t.lat.toFixed(5)}, ${t.lon.toFixed(5)}</span>${relLine(t)}<br><a href="${esc(t.source)}" target="_blank" rel="noopener">Source</a> · <a href="${osm(t.lat, t.lon)}" target="_blank" rel="noopener">OSM</a>`);
     m.addTo(groups[t.category] || groups['Communications / antenna']); markers.t[i] = m;
@@ -89,7 +89,7 @@ function drawRepeaters() {
   byPt.forEach(list => {
     const r0 = list[0]; let m;
     if (r0.src === 'builtin') m = L.circleMarker([r0.lat, r0.lon], { radius: 13, color: RPT_COLOR, weight: 3, dashArray: '5 4', fillColor: RPT_COLOR, fillOpacity: .18 });
-    else m = L.marker([r0.lat, r0.lon], { icon: L.divIcon({ className: '', html: '<div style="width:14px;height:14px;transform:rotate(45deg);background:' + IMP_COLOR + ';border:2px solid #08111b;box-shadow:0 0 0 1.5px ' + IMP_COLOR + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), keyboard: false });
+    else m = L.marker([r0.lat, r0.lon], { icon: L.divIcon({ className: '', html: '<div style="width:14px;height:14px;transform:rotate(45deg);background:' + IMP_COLOR + ';border:2px solid #0a0f0e;box-shadow:0 0 0 1.5px ' + IMP_COLOR + '"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), keyboard: false });
     const ids = list.map(r => r.id);
     m.bindPopup(() => rptPopup(ids));
     m.addTo(r0.src === 'builtin' ? groups.rpt : groups.imp);
@@ -120,7 +120,7 @@ function drawGrid() {
   const e = Math.min(180, b.getEast()), n = Math.min(90, b.getNorth());
   const cols = Math.ceil((e - w) / dLon), rows = Math.ceil((n - s) / dLat);
   if (cols * rows > 900) return;
-  const style = { color: '#ffd29a', weight: len === 6 ? 0.8 : 1.4, opacity: .55, interactive: false };
+  const style = { color: '#e6a058', weight: len === 6 ? 0.8 : 1.4, opacity: .55, interactive: false };
   for (let x = w; x <= e + 1e-9; x += dLon) L.polyline([[Math.max(-85, s), x], [Math.min(85, n + dLat), x]], style).addTo(groups.grid);
   for (let y = s; y <= n + 1e-9; y += dLat) L.polyline([[y, w], [y, e + dLon]], style).addTo(groups.grid);
   if (cols * rows <= 400) {
@@ -145,7 +145,7 @@ function drawHome() {
   homeMarker = L.marker([home.lat, home.lon], { icon: L.divIcon({ className: '', html: '<div class="homeicon"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), title: 'Home' }).addTo(groups.home);
   homeMarker.bindPopup(() => `<b>Home</b><br><span class="mono">${G.toGrid(home.lat, home.lon, 6)} · ${home.lat.toFixed(5)}, ${home.lon.toFixed(5)}</span><br>Antenna ${settings.homeH} m · radio horizon to a ${settings.rptH} m repeater: ${G.horizonKm(settings.homeH, settings.rptH).toFixed(1)} km`);
   const hz = G.horizonKm(settings.homeH, settings.rptH) * 1000;
-  L.circle([home.lat, home.lon], { radius: hz, color: '#a9e9cd', weight: 1.5, dashArray: '6 6', fill: false, interactive: false }).addTo(groups.home);
+  L.circle([home.lat, home.lon], { radius: hz, color: '#7fd6a4', weight: 1.5, dashArray: '6 6', fill: false, interactive: false }).addTo(groups.home);
 }
 $('home-set').addEventListener('click', () => {
   const p = G.parsePoint($('home-in').value);
@@ -213,14 +213,16 @@ function renderRpts() {
   if (sortBy === 'dist' && home) list.sort((a, b) => (a.x ? a.x.d : 1e9) - (b.x ? b.x.d : 1e9));
   else list.sort((a, b) => (a.r.freq || 9999) - (b.r.freq || 9999));
   $('rcount').textContent = `${list.length} repeater${list.length === 1 ? '' : 's'} (${BUILTIN.length} built-in, ${imports.rows.length} imported).` + (home ? '' : ' Set a home point to see distance and horizon.');
-  const tb = $('rpt-rows'); tb.innerHTML = list.slice(0, 400).map(({ r, x }) => `<tr><td class="num"><b>${r.freq ? r.freq.toFixed(3) : '–'}</b></td><td class="num">${esc(r.offset || '')}<span class="sub">${esc(r.tone || '')}</span></td><td>${esc(r.call || '')}<span class="sub">${esc(r.mode || '')}</span></td><td>${esc(r.city || '')}${r.approx ? ' <span class="chip approx">town center</span>' : ''}${r.src === 'import' ? '<span class="sub">' + esc(r.file) + '</span>' : ''}${r.status ? '<span class="sub">' + esc(r.status) + '</span>' : ''}</td><td class="num">${x ? `${fmtDist(x.d)}<span class="sub">${Math.round(x.b)}° ${G.compass(x.b)}</span>` : (r.lat == null ? '<span class="sub">no location</span>' : '–')}</td><td>${x ? `<span class="chip ${x.state}">${LOS_TEXT[x.state]}</span><span class="sub">horizon ${x.hz.toFixed(0)} km${x.fs ? ' · FSPL ' + x.fs.toFixed(0) + ' dB' : ''}</span>` : ''}</td><td>${r.lat != null ? `<button class="rowbtn" type="button" data-r="${esc(r.id)}">Show</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">No matches.</td></tr>';
+  const tb = $('rpt-rows'); tb.innerHTML = list.slice(0, 400).map(({ r, x }) => `<tr><td class="num"><b>${r.freq ? r.freq.toFixed(3) : '–'}</b></td><td class="num">${esc(r.offset || '')}<span class="sub">${esc(r.tone || '')}</span></td><td>${esc(r.call || '')}<span class="sub">${esc(r.mode || '')}</span></td><td>${esc(r.city || '')}${r.approx ? ' <span class="chip approx">town center</span>' : ''}${r.src === 'import' ? '<span class="sub">' + esc(r.file) + '</span>' : ''}${r.status ? '<span class="sub">' + esc(r.status) + '</span>' : ''}</td><td class="num">${x ? `${fmtDist(x.d)}<span class="sub">${Math.round(x.b)}° ${G.compass(x.b)}</span>` : (r.lat == null ? '<span class="sub">no location</span>' : '–')}</td><td>${x ? `<span class="chip ${x.state}" data-tip="horizon">${LOS_TEXT[x.state]}</span><span class="sub">horizon ${x.hz.toFixed(0)} km${x.fs ? ' · FSPL ' + x.fs.toFixed(0) + ' dB' : ''}</span>` : ''}</td><td>${r.lat != null ? `<button class="rowbtn" type="button" data-r="${esc(r.id)}">Show</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">No matches.</td></tr>';
+  if (window.HubTips) window.HubTips.refresh(tb);
 }
 function renderTowers() {
   const q = $('tq').value.toLowerCase().trim();
   const list = TOWERS.map((t, i) => ({ t, i })).filter(({ t }) => !q || [t.name, t.category, t.description, t.record_status].join(' ').toLowerCase().includes(q));
   if (home) list.sort((a, b) => G.distKm(home.lat, home.lon, a.t.lat, a.t.lon) - G.distKm(home.lat, home.lon, b.t.lat, b.t.lon));
   $('tcount').textContent = `${list.length} of ${TOWERS.length} towers` + (home ? ', nearest first' : '');
-  $('tower-rows').innerHTML = list.map(({ t, i }) => `<tr><td><b>${esc(t.name)}</b><span class="sub">${esc(t.description)}</span></td><td><span class="swatch" style="background:${(CATS[t.category] || {}).color || '#888'}"></span>${esc(t.category)}</td><td>${esc(t.record_status)}${home ? '<span class="sub">' + fmtDist(G.distKm(home.lat, home.lon, t.lat, t.lon)) + '</span>' : ''}</td><td class="num">${G.toGrid(t.lat, t.lon)}</td><td><a href="${esc(t.source)}" target="_blank" rel="noopener">Source ↗</a></td><td><button class="rowbtn" type="button" data-t="${i}">Show</button></td></tr>`).join('') || '<tr><td colspan="6">No matches.</td></tr>';
+  $('tower-rows').innerHTML = list.map(({ t, i }) => `<tr><td><b>${esc(t.name)}</b><span class="sub">${esc(t.description)}</span></td><td><span class="swatch" style="background:${(CATS[t.category] || {}).color || '#888888'}"></span>${esc(t.category)}</td><td>${esc(t.record_status)}${home ? '<span class="sub">' + fmtDist(G.distKm(home.lat, home.lon, t.lat, t.lon)) + '</span>' : ''}</td><td class="num">${G.toGrid(t.lat, t.lon)}</td><td><a href="${esc(t.source)}" target="_blank" rel="noopener">Source ↗</a></td><td><button class="rowbtn" type="button" data-t="${i}">Show</button></td></tr>`).join('') || '<tr><td colspan="6">No matches.</td></tr>';
+  if (window.HubTips) window.HubTips.refresh($('tower-rows'));
 }
 $('rq').addEventListener('input', renderRpts);
 $('tq').addEventListener('input', renderTowers);
@@ -236,7 +238,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- layer toggles ---------- */
-const layerDefs = [['grid', 'Grid squares', '#ffd29a', true], ['home', 'Home and horizon', '#a9e9cd', true], ['imp', 'Imported repeaters', IMP_COLOR, true], ['rpt', 'Repeater areas (approx)', RPT_COLOR, true]].concat(Object.keys(CATS).map(k => [k, CATS[k].label, CATS[k].color, true]));
+const layerDefs = [['grid', 'Grid squares', '#e6a058', true], ['home', 'Home and horizon', '#7fd6a4', true], ['imp', 'Imported repeaters', IMP_COLOR, true], ['rpt', 'Repeater areas (approx)', RPT_COLOR, true]].concat(Object.keys(CATS).map(k => [k, CATS[k].label, CATS[k].color, true]));
 $('layers').innerHTML = layerDefs.map(([k, label, c, def], i) => `<label><input type="checkbox" ${layerVisible(k, def) ? 'checked' : ''} data-layer="${esc(k)}" id="ly${i}"><span class="swatch" style="background:${c}"></span>${esc(label)}</label>`).join('');
 if (map) layerDefs.forEach(([k, , , def]) => { if (layerVisible(k, def)) groups[k].addTo(map); });
 $('layers').addEventListener('change', e => {

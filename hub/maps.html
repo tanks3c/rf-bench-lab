@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08111b">
+<meta name="theme-color" content="#0a0f0e">
 <meta name="description" content="Ham radio area map: Maidenhead grid squares, Parrish-area towers, Manatee County repeaters, your own repeater imports, and distance, bearing, and radio-horizon checks from a home point kept on your device.">
 <title>Area Maps · Radio Hub</title>
 <link rel="stylesheet" href="assets/hub-base.css">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
-#map{height:min(64vh,560px);min-height:340px;border:1px solid var(--h-line);border-radius:14px;background:#0e2131;z-index:0}
+#map{height:min(64vh,560px);min-height:340px;border:1px solid var(--h-line);border-radius:14px;background:#121c1a;z-index:0}
 .maptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
 .maptools label{display:inline-flex;gap:7px;align-items:center;font-size:13px;border:1px solid var(--h-line);border-radius:30px;padding:6px 11px;cursor:pointer;background:var(--h-sunk)}
 .maptools input{accent-color:var(--h-accent);width:16px;height:16px;margin:0}
@@ -23,19 +23,19 @@
 .search{font:inherit;font-size:15px;color:var(--h-fg);background:var(--h-sunk);border:1px solid var(--h-line);border-radius:9px;padding:9px 11px;width:100%;max-width:420px}
 .rowbtn{font:700 12px var(--h-font);color:var(--h-accent);background:none;border:1px solid var(--h-line);border-radius:7px;padding:4px 8px;cursor:pointer;white-space:nowrap}
 .rowbtn:hover{border-color:var(--h-accent)}
-.leaflet-popup-content{font:13px/1.45 var(--h-font);color:#132435;max-height:260px;overflow:auto;min-width:200px}
-.leaflet-popup-content b{color:#0b1420}
+.leaflet-popup-content{font:13px/1.45 var(--h-font);color:#151f1e;max-height:260px;overflow:auto;min-width:200px}
+.leaflet-popup-content b{color:#0e1413}
 .leaflet-popup-content .warn{color:#8a4b00;font-weight:800}
 .leaflet-popup-content .mono{font-family:var(--h-mono);font-size:12px}
-.leaflet-popup-content button{font:700 12px var(--h-font);color:#0b5f8f;background:#eef5fa;border:1px solid #9cc0d8;border-radius:7px;padding:4px 8px;cursor:pointer;margin:6px 6px 0 0}
+.leaflet-popup-content button{font:700 12px var(--h-font);color:#0b5f8f;background:#f1f7f5;border:1px solid #abc9be;border-radius:7px;padding:4px 8px;cursor:pointer;margin:6px 6px 0 0}
 .leaflet-container a{color:#0b5f8f}
-.gridlbl{font:700 11px var(--h-mono);color:#ffd29a;text-shadow:0 0 3px #08111b,0 0 3px #08111b;white-space:nowrap;pointer-events:none}
+.gridlbl{font:700 11px var(--h-mono);color:#e6a058;text-shadow:0 0 3px #0a0f0e,0 0 3px #0a0f0e;white-space:nowrap;pointer-events:none}
 .gridlbl.big{font-size:15px}
-.homeicon{width:18px;height:18px;border-radius:50%;background:#a9e9cd;border:3px solid #08111b;box-shadow:0 0 0 2px #a9e9cd}
+.homeicon{width:18px;height:18px;border-radius:50%;background:#7fd6a4;border:3px solid #0a0f0e;box-shadow:0 0 0 2px #7fd6a4}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
 .sections{display:grid;gap:14px;margin-top:14px}
 .chip{display:inline-block;font:700 11px var(--h-font);letter-spacing:.03em;border-radius:30px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
-.chip.good{color:var(--h-mint)} .chip.warn{color:var(--h-warn)} .chip.bad{color:#ff8e8e} .chip.info{color:var(--h-accent)} .chip.approx{color:var(--h-amber)}
+.chip.good{color:var(--h-mint)} .chip.warn{color:var(--h-warn)} .chip.bad{color:#ef716a} .chip.info{color:var(--h-accent)} .chip.approx{color:var(--h-amber)}
 .files{display:grid;gap:6px;margin-top:10px}
 .files div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;border:1px solid var(--h-line);border-radius:9px;background:var(--h-sunk);padding:7px 10px}
 .drop{border:1.5px dashed var(--h-line);border-radius:12px;padding:14px;text-align:center;background:var(--h-sunk);margin-top:10px}
@@ -65,7 +65,7 @@ td .sub{display:block;font-size:12px;color:var(--h-muted)}
   <section class="card">
     <div id="map" role="region" aria-label="Map with grid squares, towers, and repeaters"></div>
     <div class="maptools" id="layers" aria-label="Map layers"></div>
-    <div class="statusline"><span>Center grid <b id="cgrid">–</b></span><span>Home <b id="hgrid">not set</b></span><span>Offline tiles <b id="tilecount">–</b></span></div>
+    <div class="statusline"><span><span data-tip="grid">Center grid</span> <b id="cgrid">–</b></span><span><span data-tip="homepoint">Home</span> <b id="hgrid">not set</b></span><span><span data-tip="tiles">Offline tiles</span> <b id="tilecount">–</b></span></div>
     <p class="tilenote" id="tilenote" hidden>Some map tiles could not load. You are probably offline in an area you have not viewed before. Pins, grid squares, and lists still work.</p>
     <p class="fine">Orange dashed rings are repeater <b>areas</b> placed at town centers, not transmitter sites. Blue diamonds are sites from your own imports. Tower pins are public listings, many of them historical. Map tiles you view while online are kept for offline use, up to about 2,500 tiles.</p>
   </section>
@@ -107,7 +107,7 @@ td .sub{display:block;font-size:12px;color:var(--h-muted)}
       </div>
       <p class="fine" id="rcount"></p>
       <div class="tablewrap"><table>
-        <thead><tr><th>Frequency</th><th>Offset / tone</th><th>Call · mode</th><th>Location</th><th>From home</th><th>Horizon</th><th></th></tr></thead>
+        <thead><tr><th>Frequency</th><th><span data-tip="offset">Offset / tone</span></th><th>Call · mode</th><th>Location</th><th><span data-tip="bearing">From home</span></th><th><span data-tip="horizon">Horizon</span></th><th></th></tr></thead>
         <tbody id="rpt-rows"></tbody>
       </table></div>
       <p class="fine">Built-in entries come from SRQARES, the Manatee ARC, SPARC, and older directories. Sources disagree in places, so confirm on the air before relying on a listing. Distances to built-in entries are to the town center.</p>
@@ -118,7 +118,7 @@ td .sub{display:block;font-size:12px;color:var(--h-muted)}
       <input class="search" id="tq" type="search" placeholder="Search name, category, road, station" aria-label="Search towers" style="margin-bottom:10px">
       <p class="fine" id="tcount"></p>
       <div class="tablewrap"><table>
-        <thead><tr><th>Name</th><th>Category</th><th>Record</th><th>Grid</th><th>Source</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>Category</th><th>Record</th><th><span data-tip="grid">Grid</span></th><th>Source</th><th></th></tr></thead>
         <tbody id="tower-rows"></tbody>
       </table></div>
     </section>
@@ -132,6 +132,7 @@ window.RPTS=[{"freq": "145.430", "offset": "-0.600", "tone": "100.0 Hz", "callsi
 </script>
 <script src="assets/geo.js"></script>
 <script src="assets/maps.js"></script>
+<script src="assets/tips.js" defer></script>
 <script src="assets/hub.js" defer></script>
 </body>
 </html>

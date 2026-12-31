@@ -5,25 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Interactive RF lab for the FCC Technician exam and LMR prep.">
 <title>RF Bench Lab</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#0a0f0e">
+<link rel="stylesheet" href="hub/assets/hub-base.css">
+<link rel="manifest" href="hub/manifest.webmanifest">
+<link rel="icon" href="hub/icons/icon-192.png" type="image/png" sizes="192x192">
 <style>
 /* Layout: bench header, sticky module tabs, each module pairs a briefing column with an instrument panel, quiz below */
 :root{
-  --bg:#edf1f0; --panel:#fbfcfc; --sunk:#e2e8e6; --ink:#141f1b; --muted:#53625c; --line:#c7d1cd;
-  --fwd:#2150c0; --refl:#b26c06; --good:#21774a; --warn:#9f5b0c; --bad:#ad2e28;
+  /* Dark bench palette, shared with Radio Hub */
+  --bg:#0e1413; --panel:#151f1e; --sunk:#1c2827; --ink:#e1e9e6; --muted:#92a19b; --line:#2b3936;
+  --fwd:#88a6ff; --refl:#f0aa46; --good:#60c38c; --warn:#e6a058; --bad:#ef716a; color-scheme:dark;
   --f-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1413; --panel:#151f1e; --sunk:#1c2827; --ink:#e1e9e6; --muted:#92a19b; --line:#2b3936;
-    --fwd:#88a6ff; --refl:#f0aa46; --good:#60c38c; --warn:#e6a058; --bad:#ef716a; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0e1413; --panel:#151f1e; --sunk:#1c2827; --ink:#e1e9e6; --muted:#92a19b; --line:#2b3936;
-  --fwd:#88a6ff; --refl:#f0aa46; --good:#60c38c; --warn:#e6a058; --bad:#ef716a; color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{margin:0}
@@ -142,6 +136,8 @@ footer a{color:var(--fwd)}
 </style>
 </head>
 <body>
+<div class="hubbar"><div class="hubbar-in"><a class="hub-brand" href="hub/index.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5 8.6 21.5M12 10.5l3.4 11M9.6 18h4.8"/><circle cx="12" cy="8.6" r="1.7" fill="currentColor" stroke="none"/><path d="M8.6 5.4a4.8 4.8 0 0 0 0 6.4M15.4 5.4a4.8 4.8 0 0 1 0 6.4M5.8 2.8a8.6 8.6 0 0 0 0 11.6M18.2 2.8a8.6 8.6 0 0 1 0 11.6"/></svg><span>Radio Hub</span></a><nav class="hubnav" aria-label="Radio Hub sections"><a href="hub/index.html">Home</a><a href="index.html" aria-current="page">RF Bench Lab</a><a href="hub/study.html">Study</a><a href="hub/lmr-toolkit.html">LMR Toolkit</a><a href="hub/meshtastic.html">Meshtastic</a><a href="hub/maps.html">Area maps</a><a href="hub/inventory.html">County inventory</a></nav></div></div>
+
 <header class="top">
   <div class="wrap">
     <div class="top-row">
@@ -1369,5 +1365,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
 })();
 </script>
 
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

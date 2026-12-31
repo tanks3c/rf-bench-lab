@@ -141,13 +141,13 @@ async function openPool(id) {
 function renderPool() {
   const p = POOL, s = poolSummary(p);
   const stats = $('stats'); stats.textContent = '';
-  const tile = (k, v, sub, pct, cls) => { const d = el('div', 'stat' + (cls ? ' ' + cls : '')); d.appendChild(el('div', 'k', k)); const vv = el('div', 'v', v); if (sub) vv.appendChild(el('small', '', ' ' + sub)); d.appendChild(vv); if (pct != null) { const b = el('div', 'bar'); const i = el('i'); i.style.width = Math.round(pct * 100) + '%'; b.appendChild(i); d.appendChild(b); } return d; };
-  stats.appendChild(tile('Seen', (s.seen && s.seen * 100 < s.total ? '<1' : Math.round(100 * s.seen / s.total)) + '%', `${s.seen}/${s.total}`, s.seen / s.total));
-  stats.appendChild(tile('Aptitude', s.seen ? Math.round(100 * s.apt) + '%' : '–', 'recent accuracy', s.seen ? s.apt : 0));
+  const tile = (k, v, sub, pct, cls, tip) => { const d = el('div', 'stat' + (cls ? ' ' + cls : '')); const kk = el('div', 'k'); const ks = el('span', '', k); if (tip) { ks.className = 'term'; ks.dataset.tip = tip; ks.tabIndex = 0; } kk.appendChild(ks); d.appendChild(kk); const vv = el('div', 'v', v); if (sub) vv.appendChild(el('small', '', ' ' + sub)); d.appendChild(vv); if (pct != null) { const b = el('div', 'bar'); const i = el('i'); i.style.width = Math.round(pct * 100) + '%'; b.appendChild(i); d.appendChild(b); } return d; };
+  stats.appendChild(tile('Seen', (s.seen && s.seen * 100 < s.total ? '<1' : Math.round(100 * s.seen / s.total)) + '%', `${s.seen}/${s.total}`, s.seen / s.total, '', 'seen'));
+  stats.appendChild(tile('Aptitude', s.seen ? Math.round(100 * s.apt) + '%' : '–', 'recent accuracy', s.seen ? s.apt : 0, '', 'aptitude'));
   const exp = Math.round(s.expected);
-  stats.appendChild(tile('Predicted score', `${exp}/${p.examSize}`, `pass ${p.pass}`, exp / p.examSize, exp >= p.pass ? 'pass' : 'fail'));
-  stats.appendChild(tile('Missed', String(s.missed), 'to review'));
-  stats.appendChild(tile('Due', String(s.due), 'reviews ready'));
+  stats.appendChild(tile('Predicted score', `${exp}/${p.examSize}`, `pass ${p.pass}`, exp / p.examSize, exp >= p.pass ? 'pass' : 'fail', 'predicted'));
+  stats.appendChild(tile('Missed', String(s.missed), 'to review', null, '', 'missedlist'));
+  stats.appendChild(tile('Due', String(s.due), 'reviews ready', null, '', 'due'));
 
   const modes = $('modes'); modes.textContent = '';
   const ex = loadExam(p.id);
@@ -174,7 +174,7 @@ function renderPool() {
 
   const hl = $('histlist'); hl.textContent = '';
   const list = Object.entries(S.ex).filter(([, e]) => e.pool === p.id).sort((a, b) => b[1].t - a[1].t).slice(0, 8);
-  if (!list.length) hl.appendChild(el('p', 'fine', `No practice exams yet. A practice exam draws one question from each of the ${p.examSize} groups, like the real test.`));
+  if (!list.length) hl.appendChild(el('p', 'fine', `No practice exams yet. A practice exam draws one question from each of the ${p.examSize} ${p.draw === 'topic' ? 'key topics' : 'groups'}, like the real test.`));
   list.forEach(([, e]) => { const d = el('div'); d.appendChild(el('span', '', new Date(e.t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))); const sc = el('span', '', `${e.score}/${e.total} ${e.score >= e.pass ? 'pass' : 'fail'}`); sc.style.color = e.score >= e.pass ? 'var(--h-mint)' : 'var(--h-warn)'; sc.style.fontFamily = 'var(--h-mono)'; d.appendChild(sc); hl.appendChild(d); });
 }
 
@@ -252,7 +252,8 @@ function toggleMark(id, btn) { const on = !isMarked(id); setMark(id, on); if (bt
 function renderQuestion(q, why) {
   const w = $('work'); w.textContent = '';
   const c = el('div', 'qcard');
-  c.appendChild(cardHead(q, (UI.sub && UI.mode === 'smart' ? UI.sub + ' · ' : '') + why));
+  const kt = POOL.topics && q[7] ? POOL.topics[q[7]] : '';
+  c.appendChild(cardHead(q, (UI.sub && UI.mode === 'smart' ? UI.sub + ' · ' : '') + why + (kt ? ' · ' + kt : '')));
   c.appendChild(el('p', 'qtext', q[1]));
   const f = figure(q); if (f) c.appendChild(f);
   const ans = el('div', 'answers'); const btns = [];
@@ -294,7 +295,7 @@ function renderExam() {
   const w = $('work'); w.textContent = ''; current = null;
   if (!e) {
     const c = el('div', 'qcard empty'); c.appendChild(el('h3', '', `${POOL.name} practice exam`));
-    c.appendChild(el('p', 'fine', `${POOL.examSize} questions, one from each group, like the real test. ${POOL.pass} correct passes. Answers count toward your study history when you submit.`));
+    c.appendChild(el('p', 'fine', `${POOL.examSize} questions, one from each ${POOL.draw === 'topic' ? 'key topic' : 'group'}, like the real test. ${POOL.pass} correct passes. Answers count toward your study history when you submit.`));
     const b = el('button', 'btn', 'Start exam'); b.type = 'button'; b.addEventListener('click', () => { newExam(); renderPool(); renderExam(); }); c.appendChild(b);
     return w.appendChild(c);
   }
@@ -432,7 +433,7 @@ function genNext() {
     btns.forEach((b, j) => { b.disabled = true; if (j === p.correct) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
     fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.textContent = '';
     fb.appendChild(el('span', 'v', ok ? 'Correct.' : `Not quite. The answer is ${'ABCD'[p.correct]}, ${p.opts[p.correct]}.`));
-    const ol = el('ol'); p.work.forEach(s => ol.appendChild(el('li', '', s))); fb.appendChild(ol);
+    const ol = el('ol'); p.work.forEach(s => ol.appendChild(el('li', '', s))); fb.appendChild(ol); if (window.HubTips) window.HubTips.tag(fb);
     next.focus({ preventScroll: true }); renderGenStats();
   }
   current = { answer, next: () => { if (done) genNext(); }, answered: () => done };
