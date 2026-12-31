@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08111b">
+<meta name="description" content="Amateur and GROL exam study: full question pools, practice exams, missed-question tracking, a math problem generator, and optional sync through a private GitHub Gist.">
+<title>Exam Study · Radio Hub</title>
+<link rel="stylesheet" href="assets/hub-base.css">
+<link rel="stylesheet" href="assets/hub.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+.pooltabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 0 16px;scrollbar-width:thin}
+.pooltab{flex:0 0 auto;font:750 14px/1.2 var(--h-font);color:var(--h-muted);background:var(--h-sunk);border:1px solid var(--h-line);border-radius:11px;padding:9px 13px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.pooltab small{font:500 11px var(--h-mono);color:var(--h-muted)}
+.pooltab:hover:not(:disabled){border-color:var(--h-accent);color:var(--h-fg)}
+.pooltab[aria-selected="true"]{background:var(--h-accent);border-color:var(--h-accent);color:var(--h-accent-ink)}
+.pooltab[aria-selected="true"] small{color:#0b3a57}
+.pooltab:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--h-line);border:1px solid var(--h-line);border-radius:12px;overflow:hidden}
+.stat{background:var(--h-sunk);padding:11px 13px;min-width:0}
+.stat .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--h-muted)}
+.stat .v{font:700 22px/1.25 var(--h-mono);font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .v small{font-size:13px;color:var(--h-muted);font-weight:500}
+.stat .bar{height:5px;background:#2a4357;border-radius:9px;margin-top:7px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--h-accent);border-radius:9px}
+.stat.pass .v{color:var(--h-mint)} .stat.fail .v{color:var(--h-warn)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.mode{font:750 14px/1.2 var(--h-font);min-height:40px;padding:8px 13px;border-radius:10px;border:1px solid var(--h-line);background:var(--h-panel);color:var(--h-fg);cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.mode .n{font:600 12px var(--h-mono);color:var(--h-muted)}
+.mode:hover{border-color:var(--h-accent)}
+.mode[aria-pressed="true"]{border-color:var(--h-accent);box-shadow:inset 0 0 0 1px var(--h-accent);color:var(--h-accent)}
+.studygrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:920px){.studygrid{grid-template-columns:minmax(0,1fr)}}
+.qcard{background:linear-gradient(150deg,var(--h-panel2),var(--h-panel));border:1px solid var(--h-line);border-radius:14px;padding:18px;min-width:0}
+.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.qhead .left{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-width:0}
+.qid{font:700 13px var(--h-mono);color:var(--h-accent)}
+.qref{font:500 12px var(--h-mono);color:var(--h-muted)}
+.ctx{font-size:12px;font-weight:700;color:var(--h-muted);text-transform:uppercase;letter-spacing:.08em}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:9px;height:9px;border-radius:50%;background:#2a4357;display:inline-block}
+.dots i.ok{background:var(--h-mint)} .dots i.no{background:#ff8e8e}
+.markbtn{font:700 12px var(--h-font);color:var(--h-muted);background:none;border:1px solid var(--h-line);border-radius:8px;padding:5px 9px;cursor:pointer}
+.markbtn[aria-pressed="true"]{color:var(--h-warn);border-color:var(--h-warn)}
+.qtext{font-size:17px;line-height:1.5;font-weight:650;margin:4px 0 14px;overflow-wrap:anywhere}
+.qfig{background:#fff;border-radius:10px;padding:10px;margin:0 0 14px;max-width:100%;overflow-x:auto}
+.qfig img{display:block;max-width:100%;height:auto;margin:auto}
+.qfig figcaption{color:#26394a;font-size:12px;text-align:center;margin-top:4px}
+.answers{display:grid;gap:8px}
+.ans{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;font-size:15px;color:var(--h-fg);background:var(--h-sunk);border:1px solid var(--h-line);border-radius:10px;padding:11px 13px;cursor:pointer;min-height:46px}
+.ans .ltr{font:800 13px var(--h-mono);color:var(--h-muted);border:1px solid var(--h-line);border-radius:6px;min-width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ans:hover:not(:disabled){border-color:var(--h-accent)}
+.ans:disabled{cursor:default}
+.ans.sel{border-color:var(--h-accent);box-shadow:inset 0 0 0 1px var(--h-accent)}
+.ans.right{border-color:var(--h-mint);background:#10302a}
+.ans.right .ltr{color:var(--h-mint);border-color:var(--h-mint)}
+.ans.wrong{border-color:#ff8e8e;background:#361d22}
+.ans.wrong .ltr{color:#ff8e8e;border-color:#ff8e8e}
+.fb{margin:14px 0 0;padding:11px 13px;border-radius:10px;background:var(--h-sunk);border:1px solid var(--h-line);font-size:14px}
+.fb .v{font-weight:800}
+.fb.ok .v{color:var(--h-mint)} .fb.no .v{color:#ff8e8e}
+.fb ol{margin:6px 0 0;padding-left:20px;font-family:var(--h-mono);font-size:13px}
+.qfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+.keys{font-size:12px;color:var(--h-muted)}
+.keys kbd{font:600 11px var(--h-mono);border:1px solid var(--h-line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:#cfe1ed}
+@media (hover:none){.keys{display:none}}
+.empty{text-align:center;padding:24px 10px}
+.empty h3{margin:0 0 6px}
+.subtable{width:100%;border-collapse:collapse;font-size:13.5px;min-width:0}
+.subtable td,.subtable th{padding:8px 6px;border-bottom:1px solid #2a4357;vertical-align:middle}
+.subtable th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--h-muted);background:none;position:static;text-align:left}
+.subtable tr:last-child td{border-bottom:0}
+.subtable .sid{font:700 12px var(--h-mono);color:var(--h-accent);white-space:nowrap}
+.subtable .nm{color:#d5e5f1}
+.mini{height:6px;background:#2a4357;border-radius:9px;overflow:hidden;min-width:56px}
+.mini i{display:block;height:100%;border-radius:9px}
+.mini.seen i{background:#5b8bb0} .mini.apt i{background:var(--h-mint)}
+.mini.apt.lo i{background:#ff8e8e} .mini.apt.mid i{background:var(--h-warn)}
+.pct{font:600 11.5px var(--h-mono);color:var(--h-muted);white-space:nowrap}
+.drill{font:700 12px var(--h-font);color:var(--h-accent);background:none;border:1px solid var(--h-line);border-radius:7px;padding:4px 8px;cursor:pointer}
+.drill:hover{border-color:var(--h-accent)}
+.drill[aria-pressed="true"]{background:var(--h-accent);color:var(--h-accent-ink);border-color:var(--h-accent)}
+.side{display:grid;gap:16px;min-width:0}
+.examgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin:10px 0}
+.examgrid button{font:600 12px var(--h-mono);height:32px;border-radius:7px;border:1px solid var(--h-line);background:var(--h-sunk);color:var(--h-muted);cursor:pointer;padding:0}
+.examgrid button.done{background:#1e384d;color:var(--h-fg)}
+.examgrid button.cur{border-color:var(--h-accent);color:var(--h-accent);box-shadow:inset 0 0 0 1px var(--h-accent)}
+.examgrid button.r{background:#10302a;color:var(--h-mint);border-color:#2c6b57}
+.examgrid button.w{background:#361d22;color:#ff8e8e;border-color:#7a3a45}
+.result{border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid var(--h-line)}
+.result.pass{background:#10302a;border-color:#2c6b57}
+.result.fail{background:#3a2a14;border-color:#7a5a2c}
+.result .big{font:800 30px/1.1 var(--h-mono)}
+.histlist{display:grid;gap:6px;font-size:13px}
+.histlist div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #2a4357;padding:5px 0}
+.histlist div:last-child{border-bottom:0}
+.syncstate{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--h-font);border:1px solid var(--h-line);border-radius:30px;padding:6px 11px;background:var(--h-sunk);color:var(--h-muted);cursor:pointer}
+.syncstate i{width:8px;height:8px;border-radius:50%;background:#6c8aa0}
+.syncstate.ok i{background:var(--h-mint)} .syncstate.busy i{background:var(--h-accent)} .syncstate.err i{background:#ff8e8e}
+.topics{display:flex;flex-wrap:wrap;gap:6px}
+.topics label{display:inline-flex;gap:6px;align-items:center;font-size:13px;border:1px solid var(--h-line);border-radius:30px;padding:5px 10px;background:var(--h-sunk);cursor:pointer}
+.topics input{accent-color:var(--h-accent);margin:0}
+.browse-item{border-bottom:1px solid #2a4357;padding:10px 0}
+.browse-item:last-child{border-bottom:0}
+.browse-item p{margin:4px 0}
+.browse-item ol{margin:4px 0 0;padding-left:22px;font-size:13.5px;list-style:upper-alpha}
+.browse-item li.c{color:var(--h-mint);font-weight:700}
+.search{font:inherit;font-size:15px;color:var(--h-fg);background:var(--h-sunk);border:1px solid var(--h-line);border-radius:9px;padding:9px 11px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tok{font-family:var(--h-mono)}
+</style>
+</head>
+<body>
+<div class="hubbar"><div class="hubbar-in"><a class="hub-brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5 8.6 21.5M12 10.5l3.4 11M9.6 18h4.8"/><circle cx="12" cy="8.6" r="1.7" fill="currentColor" stroke="none"/><path d="M8.6 5.4a4.8 4.8 0 0 0 0 6.4M15.4 5.4a4.8 4.8 0 0 1 0 6.4M5.8 2.8a8.6 8.6 0 0 0 0 11.6M18.2 2.8a8.6 8.6 0 0 1 0 11.6"/></svg><span>Radio Hub</span></a><nav class="hubnav" aria-label="Radio Hub sections"><a href="index.html">Home</a><a href="../index.html">RF Bench Lab</a><a href="study.html" aria-current="page">Study</a><a href="lmr-toolkit.html">LMR Toolkit</a><a href="meshtastic.html">Meshtastic</a><a href="maps.html">Area maps</a><a href="inventory.html">County inventory</a></nav></div></div>
+<main class="wrap">
+  <div class="pagehead">
+    <div>
+      <p class="eyebrow">Question pools · practice exams · problem generator</p>
+      <h1>Exam Study</h1>
+      <p class="lede">Every question in the current pools, drawn the way a real exam draws them. Misses come back until you get them right. Progress saves on this device and can sync to a private GitHub Gist.</p>
+    </div>
+    <button class="syncstate" id="syncpill" type="button" aria-controls="sync"><i></i><span>Local only</span></button>
+  </div>
+
+  <div class="pooltabs" role="tablist" aria-label="Question pools" id="pooltabs"></div>
+
+  <section id="v-pool" aria-live="polite">
+    <div class="stats" id="stats"></div>
+    <div class="modes" id="modes" role="group" aria-label="Study mode"></div>
+    <div class="studygrid">
+      <div id="work"></div>
+      <div class="side">
+        <section class="card" id="subcard">
+          <h2>Subelements</h2>
+          <p class="fine" id="subhint">Tap Drill to study one subelement. Bars show questions seen and your recent accuracy.</p>
+          <div style="overflow-x:auto"><table class="subtable"><thead><tr><th></th><th>Topic</th><th>Seen</th><th>Aptitude</th><th></th></tr></thead><tbody id="subrows"></tbody></table></div>
+        </section>
+        <section class="card" id="examhist">
+          <h2>Practice exam history</h2>
+          <div class="histlist" id="histlist"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-gen" hidden>
+    <div class="stats" id="genstats"></div>
+    <div class="studygrid" style="margin-top:14px">
+      <div id="genwork"></div>
+      <div class="side">
+        <section class="card">
+          <h2>Topics</h2>
+          <p class="fine">Each problem is new: values are random, the answer is computed, and the worked solution follows. Uncheck topics to narrow practice.</p>
+          <div class="row" style="margin-bottom:10px"><button class="btn ghost small" type="button" id="gen-all">All</button><button class="btn ghost small" type="button" id="gen-weak">Weakest 3</button></div>
+          <div class="topics" id="gentopics"></div>
+        </section>
+        <section class="card">
+          <h2>Topic aptitude</h2>
+          <div style="overflow-x:auto"><table class="subtable"><tbody id="genrows"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sync" style="margin-top:18px">
+    <h2>Sync and backup</h2>
+    <p>Progress always saves in this browser first. To share it across your devices, connect a GitHub token that can only read and write gists. The page then keeps one secret gist named <code>radio-hub-study.json</code> and merges it on every device, so answers from your phone and laptop combine instead of overwriting each other.</p>
+    <div class="fields">
+      <div class="field"><label for="gist-token">GitHub token (gist scope only)</label><input id="gist-token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_… or github_pat_…"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small" type="button" id="sync-connect">Connect and sync</button>
+      <button class="btn ghost small" type="button" id="sync-now">Sync now</button>
+      <button class="btn ghost small" type="button" id="sync-forget">Disconnect this device</button>
+      <span class="fine" id="sync-msg" aria-live="polite"></span>
+    </div>
+    <details class="box" style="margin-top:14px">
+      <summary>How to make the token (2 minutes)</summary>
+      <ol>
+        <li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Radio%20Hub%20study%20sync" target="_blank" rel="noopener">GitHub's new token page</a> while signed in. The link pre-checks only the <code>gist</code> scope.</li>
+        <li>Set an expiration (one year is reasonable). Leave every other scope unchecked.</li>
+        <li>Generate the token, copy it, and paste it above. Do the same paste once on each device.</li>
+      </ol>
+      <p class="fine">The token stays in this browser's storage and is sent only to api.github.com. A gist-only token cannot touch your repositories. A secret gist is unlisted, not encrypted: anyone with its exact URL can read it, and it holds only question IDs, right/wrong marks, and times.</p>
+    </details>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost small" type="button" id="exp">Export progress file</button>
+      <label class="btn ghost small" for="imp" style="cursor:pointer">Import progress file</label>
+      <input type="file" id="imp" accept=".json,application/json" hidden>
+      <button class="btn ghost small" type="button" id="reset">Reset all progress</button>
+    </div>
+    <p class="fine">Reset clears progress everywhere: synced devices drop anything answered before the reset.</p>
+  </section>
+
+  <p class="fine" id="poolsrc" style="margin-top:14px"></p>
+</main>
+<div class="hubfoot" role="contentinfo"><div class="hubfoot-in"><p>Radio Hub · static pages, offline after first visit, no tracking. Public tower and repeater data only; verify before relying on any listing.</p><p><a href="index.html#privacy">What this site leaves out</a> · <a href="https://github.com/tanks3c/rf-bench-lab/tree/main/hub" target="_blank" rel="noopener">Source</a></p></div></div>
+<script src="assets/gen.js"></script>
+<script src="assets/study.js"></script>
+<script src="assets/hub.js" defer></script>
+</body>
+</html>

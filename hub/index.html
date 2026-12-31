@@ -27,6 +27,7 @@
 .tool .foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .tool.c-rf{border-top:3px solid var(--h-accent)}
 .tool.c-lmr{border-top:3px solid var(--h-mint)}
+.tool.c-study{border-top:3px solid var(--h-red)}
 .tool.c-mesh{border-top:3px solid var(--h-violet)}
 .tool.c-map{border-top:3px solid var(--h-amber)}
 .tool.c-inv{border-top:3px solid var(--h-warn)}
@@ -39,7 +40,7 @@
 </style>
 </head>
 <body>
-<div class="hubbar"><div class="hubbar-in"><a class="hub-brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5 8.6 21.5M12 10.5l3.4 11M9.6 18h4.8"/><circle cx="12" cy="8.6" r="1.7" fill="currentColor" stroke="none"/><path d="M8.6 5.4a4.8 4.8 0 0 0 0 6.4M15.4 5.4a4.8 4.8 0 0 1 0 6.4M5.8 2.8a8.6 8.6 0 0 0 0 11.6M18.2 2.8a8.6 8.6 0 0 1 0 11.6"/></svg><span>Radio Hub</span></a><nav class="hubnav" aria-label="Radio Hub sections"><a href="index.html" aria-current="page">Home</a><a href="../index.html">RF Bench Lab</a><a href="lmr-toolkit.html">LMR Toolkit</a><a href="meshtastic.html">Meshtastic</a><a href="maps.html">Area maps</a><a href="inventory.html">County inventory</a></nav></div></div>
+<div class="hubbar"><div class="hubbar-in"><a class="hub-brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5 8.6 21.5M12 10.5l3.4 11M9.6 18h4.8"/><circle cx="12" cy="8.6" r="1.7" fill="currentColor" stroke="none"/><path d="M8.6 5.4a4.8 4.8 0 0 0 0 6.4M15.4 5.4a4.8 4.8 0 0 1 0 6.4M5.8 2.8a8.6 8.6 0 0 0 0 11.6M18.2 2.8a8.6 8.6 0 0 1 0 11.6"/></svg><span>Radio Hub</span></a><nav class="hubnav" aria-label="Radio Hub sections"><a href="index.html" aria-current="page">Home</a><a href="../index.html">RF Bench Lab</a><a href="study.html">Study</a><a href="lmr-toolkit.html">LMR Toolkit</a><a href="meshtastic.html">Meshtastic</a><a href="maps.html">Area maps</a><a href="inventory.html">County inventory</a></nav></div></div>
 <main class="wrap">
   <section class="hero">
     <div class="pagehead">
@@ -68,6 +69,19 @@
         <li>P25, DMR, and PoC compared; FM and AM spectrum</li>
       </ul>
       <div class="foot"><a class="btn" href="../index.html">Open RF Bench Lab</a></div>
+    </article>
+
+    <article class="card tool c-study">
+      <div class="pills"><span class="pill off">Offline</span><span class="pill ext">Exams</span></div>
+      <h2>Exam Study</h2>
+      <p class="meta">Tech, General, Extra pools · practice exams · generator</p>
+      <ul>
+        <li>Every question in the current NCVEC pools</li>
+        <li>Spaced repetition, missed and marked lists</li>
+        <li>Predicted score and aptitude by subelement</li>
+        <li>18 math problem types with worked solutions</li>
+      </ul>
+      <div class="foot"><a class="btn" href="study.html">Start studying</a><span class="fine">Syncs via private Gist</span></div>
     </article>
 
     <article class="card tool c-lmr">
@@ -104,7 +118,8 @@
         <li>Parrish-area broadcast, cell, and licensed towers</li>
         <li>Manatee ham repeaters with frequency, offset, tone</li>
         <li>Repeater pins are town-center approximations</li>
-        <li>GPX and GeoJSON downloads for OsmAnd and uMap</li>
+        <li>Grid squares, home point, distance and horizon</li>
+        <li>Import your own repeater lists; GPX and GeoJSON downloads</li>
       </ul>
       <div class="foot"><a class="btn" href="maps.html">Open maps</a></div>
     </article>

@@ -22,3 +22,10 @@ Each module asks for a prediction before its bench unlocks, then checks understa
 ## Limits
 
 The models are teaching approximations. Coax loss scales by the square root of frequency from typical datasheet values. Antennas use a single-resonance model. Link budgets assume free space plus a user-set clutter allowance. Repeater offsets follow common US band plans, which vary by region. Study the official NCVEC question pool for the exam.
+
+## Radio Hub study and maps
+
+- `hub/study.html`: Technician (2026-2030), General (2023-2027), and Extra (2024-2028) pools with smart study (spaced repetition), missed and marked lists, practice exams drawn one question per group, a pool browser, and a math problem generator. Progress saves in the browser and can sync across devices through a secret GitHub Gist using a gist-scope token.
+- `hub/maps.html`: Maidenhead grid overlay, tap-for-grid, a home point stored only in the browser, distance, bearing, and radio-horizon checks, local import of repeater lists (CSV, ARNDEx, JSON, GPX, KML, GeoJSON), and offline caching of viewed OpenStreetMap tiles.
+
+Question pools are public domain releases of the NCVEC Question Pool Committee. The JSON was converted from github.com/russolsen/ham_radio_question_pool (Apache-2.0).

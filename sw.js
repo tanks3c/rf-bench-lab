@@ -1,14 +1,37 @@
-// Radio Hub offline cache. Same-origin files only; map tiles and live data stay online-only.
-const CACHE='radio-hub-05e00808df';
+// Radio Hub offline cache. Site files are precached; OpenStreetMap tiles you view are kept for offline use.
+const CACHE='radio-hub-e65ef7ddb3';
+const TILES='rh-tiles-v1', TILE_MAX=2500;
 const PRECACHE=[
 "./",
 "hub/",
 "index.html",
+"hub/assets/gen.js",
+"hub/assets/geo.js",
 "hub/assets/hub-base.css",
 "hub/assets/hub.css",
 "hub/assets/hub.js",
+"hub/assets/maps.js",
+"hub/assets/study.js",
 "hub/data/Manatee_Amateur_Repeaters_Area_Only_OsmAnd.gpx",
 "hub/data/Parrish_Radio_Towers_OSM_uMap.geojson",
+"hub/data/pools/extra.json",
+"hub/data/pools/fig/e5-1.png",
+"hub/data/pools/fig/e6-1.png",
+"hub/data/pools/fig/e6-2.png",
+"hub/data/pools/fig/e6-3.png",
+"hub/data/pools/fig/e7-1.png",
+"hub/data/pools/fig/e7-2.png",
+"hub/data/pools/fig/e7-3.png",
+"hub/data/pools/fig/e9-1.png",
+"hub/data/pools/fig/e9-2.png",
+"hub/data/pools/fig/e9-3.png",
+"hub/data/pools/fig/g7-1.png",
+"hub/data/pools/fig/t-1.png",
+"hub/data/pools/fig/t-2.png",
+"hub/data/pools/fig/t-3.png",
+"hub/data/pools/general.json",
+"hub/data/pools/index.json",
+"hub/data/pools/tech.json",
 "hub/icons/icon-180.png",
 "hub/icons/icon-192.png",
 "hub/icons/icon-512.png",
@@ -18,6 +41,7 @@ const PRECACHE=[
 "hub/manifest.webmanifest",
 "hub/maps.html",
 "hub/meshtastic.html",
+"hub/study.html",
 "hub/vendor/leaflet/images/layers-2x.png",
 "hub/vendor/leaflet/images/layers.png",
 "hub/vendor/leaflet/images/marker-icon-2x.png",
@@ -28,10 +52,20 @@ const PRECACHE=[
 ];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('radio-hub-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+let puts=0;
+async function trimTiles(){const c=await caches.open(TILES);const k=await c.keys();if(k.length>TILE_MAX){for(const r of k.slice(0,k.length-TILE_MAX))await c.delete(r);}}
+async function tile(req){
+  const c=await caches.open(TILES);
+  const hit=await c.match(req);
+  if(hit)return hit;
+  try{const res=await fetch(req);if(res&&res.ok&&res.type!=='opaque'){await c.put(req,res.clone());if(++puts%50===0)trimTiles();}return res;}
+  catch(err){return new Response('',{status:504});}
+}
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
+  if(url.hostname==='tile.openstreetmap.org'){e.respondWith(tile(req));return;}
   if(url.origin!==location.origin)return;
   e.respondWith(caches.open(CACHE).then(async cache=>{
     const hit=await cache.match(req,{ignoreSearch:true});
