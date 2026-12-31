@@ -1,5 +1,5 @@
 // Radio Hub offline cache. Site files are precached; OpenStreetMap tiles you view are kept for offline use.
-const CACHE='radio-hub-958c23e011';
+const CACHE='radio-hub-8d974943fd';
 const TILES='rh-tiles-v1', TILE_MAX=2500;
 const PRECACHE=[
 "./",
@@ -101,7 +101,8 @@ self.addEventListener('fetch',e=>{
   // network first, so updates show on the next load; the cache is the offline fallback
   e.respondWith(caches.open(CACHE).then(async cache=>{
     try{
-      const res=await fetch(req,{cache:'no-cache'});
+      // a navigation Request cannot be re-initialized, so refetch it by URL
+      const res=await fetch(req.mode==='navigate'?new Request(req.url,{cache:'no-cache',credentials:'same-origin'}):new Request(req,{cache:'no-cache'}));
       if(res&&res.ok)cache.put(req,res.clone());
       return res;
     }catch(err){
