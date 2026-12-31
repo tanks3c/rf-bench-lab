@@ -139,21 +139,15 @@ dl.kv{margin:10px 0}
       <li>Troubleshoot systematically instead of changing settings at random.</li>
     </ul>
   </div>
-  <h3 id="example-node">Example training node</h3>
-  <p>The course uses one real debug capture as its running example. Node ID, credentials, and location are left out.</p>
+  <h3 id="example-node">Example node</h3>
+  <p>The course uses a typical first node as its running example. The log excerpts are standard firmware messages any node prints.</p>
   <dl class="kv">
-    <div><dt>Hardware</dt><dd>Heltec V3</dd></div>
-    <div><dt>Platform</dt><dd>ESP32-S3</dd></div>
-    <div><dt>Firmware</dt><dd>2.7.26</dd></div>
+    <div><dt>Hardware</dt><dd>ESP32 LoRa board</dd></div>
+    <div><dt>Firmware</dt><dd>current 2.x beta</dd></div>
     <div><dt>Region</dt><dd>US</dd></div>
-    <div><dt>LoRa frequency</dt><dd>906.875 MHz</dd></div>
+    <div><dt>LoRa frequency</dt><dd>906.875 MHz (LongFast default)</dd></div>
     <div><dt>Hop limit</dt><dd>3</dd></div>
-    <div><dt>NodeDB</dt><dd>about 200 nodes</dd></div>
-    <div><dt>Wi-Fi</dt><dd>on for parts of the capture</dd></div>
-    <div><dt>MQTT</dt><dd>connected to Florida Mesh</dd></div>
-    <div><dt>GPS</dt><dd>none onboard</dd></div>
-    <div><dt>Telemetry</dt><dd>active</dd></div>
-    <div><dt>Power</dt><dd>USB for most of the capture</dd></div>
+    <div><dt>MQTT</dt><dd>optional, regional broker</dd></div>
   </dl>
   <p class="fine">906.875 MHz is the default North American LongFast frequency. Florida Mesh uses LongFast for most of the state and MediumFast in designated parts of the southeast coast.</p>
 </section>
@@ -165,7 +159,7 @@ dl.kv{margin:10px 0}
     <h3><span class="n">M1</span>What Meshtastic actually is</h3>
     <p class="obj">Understand what the radio is doing before learning the app.</p>
     <h4>Node</h4>
-    <p>A node is one Meshtastic radio on the network. The Heltec V3 is a node. A node can transmit, receive, and relay packets, talk to a phone or computer, keep a database of other nodes, and optionally bridge traffic to MQTT.</p>
+    <p>A node is one Meshtastic radio on the network. A board like the Heltec V3 is a node. A node can transmit, receive, and relay packets, talk to a phone or computer, keep a database of other nodes, and optionally bridge traffic to MQTT.</p>
     <h4>Mesh</h4>
     <p>Nodes relay for each other, so you do not need a direct radio path to every destination. The hop limit caps how many relays a packet may take.</p>
     <div class="path">Your node → another node → another node → destination</div>
@@ -256,7 +250,7 @@ dl.kv{margin:10px 0}
       </tbody>
     </table></div>
     <p>Florida Mesh recommends <code>CLIENT</code>, <code>CLIENT_BASE</code>, or <code>CLIENT_MUTE</code> for normal nodes. Meshtastic's own docs warn that using ROUTER or REPEATER unnecessarily can cause serious network issues.</p>
-    <p class="qual"><b>Qualification question:</b> you install a Heltec V3 permanently in your attic. Should you change it to ROUTER? <b>No.</b> A stationary location alone does not justify an infrastructure role.</p>
+    <p class="qual"><b>Qualification question:</b> you install a node permanently in an attic. Should you change it to ROUTER? <b>No.</b> A stationary location alone does not justify an infrastructure role.</p>
   </div>
 </section>
 
@@ -266,16 +260,16 @@ dl.kv{margin:10px 0}
   <div class="mod" id="m6">
     <h3><span class="n">M6</span>Region, preset, frequency, and hops</h3>
     <h4>Region</h4>
-    <p>The device must use the correct regulatory region. The example log shows <code>US</code>. Meshtastic documents the US LoRa range as 902 to 928 MHz.</p>
+    <p>The device must use the correct regulatory region. A US node logs <code>US</code>. Meshtastic documents the US LoRa range as 902 to 928 MHz.</p>
     <h4>Modem preset</h4>
     <p>Presets set the major LoRa traits: speed, range, airtime, and network capacity. The default is <b>LongFast</b>. Slower presets use more airtime, so slower is not automatically better.</p>
     <h4>Florida presets</h4>
     <ul><li>LongFast for most of Florida.</li><li>MediumFast for designated parts of the southeast coast.</li><li>Brevard County is an overlap, dual-preset area.</li></ul>
     <p>Check the Florida Mesh regional settings before changing your preset.</p>
     <h4>Frequency slot</h4>
-    <p>The slot sets the actual RF frequency inside the band. The example log reports 906.875 MHz, the North American LongFast default. Do not change slots casually. Two radios with matching channel names and keys still fail if their LoRa settings differ.</p>
+    <p>The slot sets the actual RF frequency inside the band. 906.875 MHz is the North American LongFast default. Do not change slots casually. Two radios with matching channel names and keys still fail if their LoRa settings differ.</p>
     <h4>Hop limit</h4>
-    <p>The default is <b>3</b>, and Meshtastic strongly recommends leaving it there unless you have a specific need. The example log shows <code>HopLim=3</code> throughout.</p>
+    <p>The default is <b>3</b>, and Meshtastic strongly recommends leaving it there unless you have a specific need. A default node logs <code>HopLim=3</code>.</p>
     <div class="callout">
       <p class="label">Practical exercise 3: baseline configuration sheet</p>
       <p>Record these from your node and keep the sheet. It is your known-good baseline.</p>
@@ -318,7 +312,7 @@ dl.kv{margin:10px 0}
       <div class="callout"><p class="label">SNR</p><p>How far the signal stands above the noise. LoRa can decode signals with negative SNR.</p></div>
     </div>
     <p><span class="rule">Do not judge a Meshtastic link from RSSI alone.</span> The apps expose signal info, telemetry, traceroute, and local stats that help judge RF quality.</p>
-    <p>One local-stats sample in the example log shows channel utilization near 0%, TX airtime near 0.05%, and a noise floor near −100 dBm. That is a quiet moment, not proof the channel is always quiet.</p>
+    <p>A typical local-stats sample shows channel utilization near 0%, TX airtime near 0.05%, and a noise floor near −100 dBm. That is a quiet moment, not proof the channel is always quiet.</p>
   </div>
 </section>
 
@@ -353,7 +347,7 @@ dl.kv{margin:10px 0}
 
   <div class="mod" id="m11">
     <h3><span class="n">M11</span>Reading MQTT in a log</h3>
-    <p><code>MQTT connected</code> proves the device reached the broker at that moment. After a test message, the example log shows an MQTT publish to the FloridaMesh topic:</p>
+    <p><code>MQTT connected</code> proves the device reached the broker at that moment. After a test message, a log shows an MQTT publish to the channel topic:</p>
     <div class="path">phone → local node → MQTT module → Florida broker</div>
     <p>Packets marked <code>via MQTT</code> prove broker downlink traffic is arriving.</p>
     <div class="callout warn">
@@ -412,7 +406,7 @@ dl.kv{margin:10px 0}
   </div>
 
   <div class="mod" id="m16">
-    <h3><span class="n">M16</span>Normal events in the example log</h3>
+    <h3><span class="n">M16</span>Normal events in a typical log</h3>
     <div class="tablewrap"><table>
       <thead><tr><th>Event</th><th>Log evidence</th><th>Reading</th></tr></thead>
       <tbody>
@@ -439,7 +433,7 @@ dl.kv{margin:10px 0}
     <ol><li>Did Wi-Fi reconnect?</li><li>Did MQTT reconnect?</li><li>Was LoRa still operating?</li><li>Was it a network change or a real node reset?</li></ol>
     <p>Separate an IP networking problem from a LoRa problem.</p>
     <h4>Missing configuration files</h4>
-    <p>Boot messages may show errors for files such as the UI configuration. In the example capture the node boots and runs anyway. Investigate only if the related function fails, not because the word ERROR appears.</p>
+    <p>Boot messages may show errors for files such as the UI configuration. A node typically boots and runs anyway. Investigate only if the related function fails, not because the word ERROR appears.</p>
   </div>
 
   <div class="mod" id="m18">
@@ -723,7 +717,7 @@ dl.kv{margin:10px 0}
 
 <section class="card" id="sources">
   <h2>Sources and tools</h2>
-  <p>Built from Meshtastic's glossary, configuration, hardware and antenna, software, firmware, and error-code documentation, Florida Mesh operating documentation, and one Heltec V3 debug log. Settings change between releases, so confirm against the live docs.</p>
+  <p>Built from Meshtastic's glossary, configuration, hardware and antenna, software, firmware, and error-code documentation, Florida Mesh operating documentation, and a sample debug log. Settings change between releases, so confirm against the live docs.</p>
   <ul>
     <li><a href="https://client.meshtastic.org" target="_blank" rel="noopener">Meshtastic web client</a>: connect to a node over USB serial or Bluetooth from Chrome or Edge.</li>
     <li><a href="https://meshtastic.org/docs" target="_blank" rel="noopener">Meshtastic documentation</a></li>

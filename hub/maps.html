@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0e">
-<meta name="description" content="Ham radio area map: Maidenhead grid squares, Parrish-area towers, Manatee County repeaters, your own repeater imports, and distance, bearing, and radio-horizon checks from a home point kept on your device.">
+<meta name="description" content="Ham radio area map: Maidenhead grid squares, north Manatee towers, Manatee County repeaters, your own repeater imports, and distance, bearing, and radio-horizon checks from a home point kept on your device.">
 <title>Area Maps · Radio Hub</title>
 <link rel="stylesheet" href="assets/hub-base.css?v=3805a653">
 <link rel="stylesheet" href="assets/hub.css?v=a046c0ac">
@@ -52,13 +52,13 @@ td .sub{display:block;font-size:12px;color:var(--h-muted)}
 <main class="wrap">
   <div class="pagehead">
     <div>
-      <p class="eyebrow">Parrish and Manatee County, FL · ham operating map</p>
+      <p class="eyebrow">Manatee County, FL · ham operating map</p>
       <h1>Area Maps</h1>
       <p class="lede">Tap anywhere for its grid square and coordinates. Set a home point to get distance, bearing, and a radio-horizon check to every repeater. Import your own repeater list to plot real sites. Your home point and imports stay on this device.</p>
     </div>
     <div class="actions">
       <a class="btn small" href="data/Manatee_Amateur_Repeaters_Area_Only_OsmAnd.gpx" download>Repeaters GPX</a>
-      <a class="btn small" href="data/Parrish_Radio_Towers_OSM_uMap.geojson" download>Towers GeoJSON</a>
+      <a class="btn small" href="data/North_Manatee_Radio_Towers.geojson" download>Towers GeoJSON</a>
     </div>
   </div>
 
@@ -114,7 +114,7 @@ td .sub{display:block;font-size:12px;color:var(--h-muted)}
     </section>
 
     <section class="card">
-      <h2>Towers near Parrish</h2>
+      <h2>Towers, north Manatee and south Hillsborough</h2>
       <input class="search" id="tq" type="search" placeholder="Search name, category, road, station" aria-label="Search towers" style="margin-bottom:10px">
       <p class="fine" id="tcount"></p>
       <div class="tablewrap"><table>
@@ -131,7 +131,7 @@ window.TOWERS=[{"name": "7th Ave NE · 1510 tower", "category": "Communications 
 window.RPTS=[{"freq": "145.430", "offset": "-0.600", "tone": "100.0 Hz", "callsign": "NI4CE", "mode": "FM", "status": "Listed; confirm on air", "notes": "NI4CE linked Big Stick Verna system; city-centre placeholder only", "source": "https://srqares.org/frequencies/", "area": "Verna", "lat": 27.3872659, "lon": -82.2681466}, {"freq": "146.820", "offset": "-0.600", "tone": "100.0 Hz", "callsign": "K4GG", "mode": "FM / club Fusion system", "status": "Club site reports repeater down; some nets listed here; verify", "notes": "MARC club site had different repeater/net-status updates; do not assume on-air", "source": "https://manatee-arc.org/", "area": "Bradenton", "lat": 27.4989, "lon": -82.5748}, {"freq": "146.955", "offset": "-0.600", "tone": "100.0 Hz", "callsign": "K4BRC", "mode": "FM", "status": "Older local list; recheck", "notes": "Older community listing, not independently live-tested", "source": "https://www.sparc-club.org/ham-radio-resources/local-repeater-list/", "area": "Bradenton", "lat": 27.4989, "lon": -82.5748}, {"freq": "147.195", "offset": "+0.600", "tone": "103.5 Hz", "callsign": "ARES / KM4EC (other directories: KF4MBN)", "mode": "FM", "status": "Listed as ARES primary; current net usage varies", "notes": "Countywide ARES frequency; callsign attribution differs by source", "source": "https://srqares.org/frequencies/", "area": "Bradenton", "lat": 27.4989, "lon": -82.5748}, {"freq": "224.620", "offset": "-1.600", "tone": "100.0 Hz reported", "callsign": "K4CVL (directory attribution)", "mode": "FM", "status": "Older community report; recheck", "notes": "Community page confirms the 224.620 220-MHz repeater; current callsign/tone not independently established", "source": "https://www.n1gy.com/information-for-hams-visiting-west-central-florida.html", "area": "Bradenton", "lat": 27.4989, "lon": -82.5748}, {"freq": "442.125", "offset": "+5.000", "tone": "100.0 Hz", "callsign": "KF4MBN (older listing)", "mode": "FM", "status": "Older directory; recheck", "notes": "Historical ARES/RACES listing; another directory reports KM4EC", "source": "https://www.artscipub.com/repeaters/search/index.asp?state=FLORIDA", "area": "Bradenton", "lat": 27.4989, "lon": -82.5748}, {"freq": "442.950", "offset": "+5.000", "tone": "100.0 Hz", "callsign": "NI4CE", "mode": "FM / NXDN reported", "status": "Listed; confirm on air", "notes": "NI4CE linked Verna system; city-centre placeholder only", "source": "https://srqares.org/frequencies/", "area": "Verna", "lat": 27.3872659, "lon": -82.2681466}, {"freq": "443.225", "offset": "+5.000", "tone": "103.5 Hz", "callsign": "KF4MBN (older listing)", "mode": "FM", "status": "Older directory; recheck", "notes": "Historical ARES/RACES listing; another directory reports KM4EC", "source": "https://www.artscipub.com/repeaters/search/index.asp?state=FLORIDA", "area": "Bradenton", "lat": 27.4989, "lon": -82.5748}, {"freq": "443.875", "offset": "+5.000", "tone": "100.0 Hz", "callsign": "NI4MX", "mode": "FM / Fusion (directory)", "status": "Listed; confirm on air", "notes": "MARC/SRQARES tactical frequency; source provides general area, not site GPS", "source": "https://srqares.org/frequencies/", "area": "Lakewood Ranch", "lat": 27.405, "lon": -82.42}];
 </script>
 <script src="assets/geo.js?v=bdca966a"></script>
-<script src="assets/maps.js?v=2adde3b6"></script>
+<script src="assets/maps.js?v=ec797b02"></script>
 <script src="assets/tips.js?v=c9ed8d8a" defer></script>
 <script src="assets/hub.js?v=b121f19f" defer></script>
 </body>

@@ -45,7 +45,7 @@ let map = null, groups = {}, gridLayer = null, homeMarker = null;
 const markers = { t: [], r: {} };
 function layerVisible(k, def) { return layerOn[k] == null ? def : !!layerOn[k]; }
 if (typeof L !== 'undefined') {
-  map = L.map('map', { scrollWheelZoom: false, tap: true, zoomSnap: 1 }).setView([27.55, -82.45], 10);
+  map = L.map('map', { scrollWheelZoom: false, tap: true, zoomSnap: 1 }).setView([27.48, -82.40], 10);
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, crossOrigin: true, attribution: '© OpenStreetMap contributors' }).addTo(map);
   let tileErrors = 0; tiles.on('tileerror', () => { if (++tileErrors > 3) $('tilenote').hidden = false; });
   tiles.on('load', () => { tileErrors = 0; countTiles(); });
@@ -61,8 +61,8 @@ if (typeof L !== 'undefined') {
   drawRepeaters();
   map.on('click', e => clickInfo(e.latlng));
   map.on('moveend zoomend', () => { drawGrid(); $('cgrid').textContent = G.toGrid(map.getCenter().lat, map.getCenter().lng); });
-  const b = L.latLngBounds(TOWERS.map(t => [t.lat, t.lon]).concat(BUILTIN.map(r => [r.lat, r.lon])));
-  if (b.isValid()) map.fitBounds(b.pad(0.08));
+  // open on the whole county rather than the tower cluster
+  map.fitBounds([[27.20, -82.80], [27.66, -82.05]]);
 } else {
   $('map').innerHTML = '<p style="padding:16px">The map library did not load. Use the lists below.</p>';
 }

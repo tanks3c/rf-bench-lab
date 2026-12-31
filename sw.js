@@ -1,5 +1,5 @@
 // Radio Hub offline cache. Site files are precached; OpenStreetMap tiles you view are kept for offline use.
-const CACHE='radio-hub-8d974943fd';
+const CACHE='radio-hub-aa8d88b174';
 const TILES='rh-tiles-v1', TILE_MAX=2500;
 const PRECACHE=[
 "./",
@@ -14,7 +14,7 @@ const PRECACHE=[
 "hub/assets/study.js",
 "hub/assets/tips.js",
 "hub/data/Manatee_Amateur_Repeaters_Area_Only_OsmAnd.gpx",
-"hub/data/Parrish_Radio_Towers_OSM_uMap.geojson",
+"hub/data/North_Manatee_Radio_Towers.geojson",
 "hub/data/pools/extra.json",
 "hub/data/pools/fig/e5-1.png",
 "hub/data/pools/fig/e6-1.png",
